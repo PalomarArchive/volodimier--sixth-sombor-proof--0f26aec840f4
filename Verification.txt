@@ -1,0 +1,83 @@
+$ lean --version
+Lean (version 4.37.0, x86_64-unknown-linux-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+$ lake build
+✔ [4258/4342] Built Sixth.Basic (1.2s)
+✔ [4322/4394] Built Sixth.Definition (1.3s)
+✔ [4378/4490] Built Sixth.Edge (1.5s)
+✔ [4575/4603] Built Sixth.Models (1.1s)
+✔ [4586/4603] Built Sixth.NoTie (2.1s)
+✔ [4589/4603] Built Sixth.Cut (1.1s)
+✔ [4591/4603] Built Sixth.Flow (1.4s)
+✔ [4593/4603] Built Sixth.Slopes (1.9s)
+✔ [4595/4603] Built Sixth.Optimizer (1.3s)
+✔ [4597/4603] Built Sixth.Envelope (2.0s)
+✔ [4599/4603] Built Sixth.Extremal (1.4s)
+✔ [4601/4603] Built Sixth (1.1s)
+Build completed successfully (4603 jobs).
+$ lake env lean -DwarningAsError=true Audit.lean
+def Sixth.F : ℝ → ℝ → ℝ :=
+fun a b => ((a ^ 2 - b ^ 2) / (√2 + 2 * √(a ^ 2 + b ^ 2))) ^ 2
+def Sixth.edgeWeight : {V : Type} → [Fintype V] → (G : SimpleGraph V) → [DecidableRel G.Adj] → Sym2 V → ℝ :=
+fun {V} [Fintype V] G [DecidableRel G.Adj] => Sym2.lift ⟨fun v w => Real.pi * Sixth.F ↑(G.degree v) ↑(G.degree w), ⋯⟩
+def Sixth.SO6 : {V : Type} → [Fintype V] → (G : SimpleGraph V) → [DecidableRel G.Adj] → ℝ :=
+fun {V} [Fintype V] G [DecidableRel G.Adj] => ∑ e ∈ G.edgeFinset, Sixth.edgeWeight G e
+def Sixth.IsSplit : {V : Type} → SimpleGraph V → Finset V → Prop :=
+fun {V} G H => ∀ (v w : V), G.Adj v w ↔ v ≠ w ∧ (v ∈ H ∨ w ∈ H)
+def Sixth.Best : ℕ → ℕ → Prop :=
+fun n j => 1 ≤ j ∧ j < n ∧ ∀ (i : ℕ), 1 ≤ i → i < n → Sixth.candidate n i ≤ Sixth.candidate n j
+def Sixth.value : ℕ → ℕ → ℝ :=
+fun n j => Real.pi * Sixth.candidate n j
+Sixth.value_formula (n j : ℕ) :
+  Sixth.value n j = Real.pi * ↑j * (↑n - ↑j) * (((↑n - 1) ^ 2 - ↑j ^ 2) / (√2 + 2 * √((↑n - 1) ^ 2 + ↑j ^ 2))) ^ 2
+Sixth.best_iff (n b : ℕ) : Sixth.Best n b ↔ 1 ≤ b ∧ b < n ∧ ∀ (j : ℕ), 1 ≤ j → j < n → Sixth.value n j ≤ Sixth.value n b
+Sixth.unique_best {n : ℕ} (hn : 3 ≤ n) : ∃! b, Sixth.Best n b
+Sixth.maximum {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj] {b : ℕ}
+  (hn : 3 ≤ Fintype.card V) (hb : Sixth.Best (Fintype.card V) b) :
+  Sixth.SO6 G ≤ Sixth.value (Fintype.card V) b ∧
+    (Sixth.SO6 G = Sixth.value (Fintype.card V) b ↔ ∃ H, H.card = b ∧ Sixth.IsSplit G H)
+Sixth.attained (V : Type) [Fintype V] [DecidableEq V] {b : ℕ} (hb : Sixth.Best (Fintype.card V) b) :
+  ∃ H, H.card = b ∧ (Sixth.splitGraph H).Connected ∧ Sixth.SO6 (Sixth.splitGraph H) = Sixth.value (Fintype.card V) b
+Sixth.maximizer_iff {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj] {b : ℕ}
+  (hn : 3 ≤ Fintype.card V) (hb : Sixth.Best (Fintype.card V) b) :
+  (∀ (K : SimpleGraph V) [inst : DecidableRel K.Adj], K.Connected → Sixth.SO6 K ≤ Sixth.SO6 G) ↔
+    ∃ H, H.card = b ∧ Sixth.IsSplit G H
+Sixth.unique_maximizer {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj] {W : Type}
+  [Fintype W] [DecidableEq W] (K : SimpleGraph W) [DecidableRel K.Adj] (hn : 3 ≤ Fintype.card V)
+  (he : Fintype.card V = Fintype.card W)
+  (hg : ∀ (L : SimpleGraph V) [inst : DecidableRel L.Adj], L.Connected → Sixth.SO6 L ≤ Sixth.SO6 G)
+  (hk : ∀ (L : SimpleGraph W) [inst : DecidableRel L.Adj], L.Connected → Sixth.SO6 L ≤ Sixth.SO6 K) : Nonempty (G ≃g K)
+Sixth.minimum {V : Type} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] (hc : G.Connected) :
+  0 ≤ Sixth.SO6 G ∧ (Sixth.SO6 G = 0 ↔ ∀ (u v : V), G.degree u = G.degree v)
+Sixth.attained_minimum (V : Type) [Fintype V] [DecidableEq V] [Nonempty V] :
+  (Sixth.splitGraph Finset.univ).Connected ∧ Sixth.SO6 (Sixth.splitGraph Finset.univ) = 0
+Sixth.small_order {V : Type} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] (hn : Fintype.card V ≤ 2) :
+  Sixth.SO6 G = 0
+'Sixth.SO6_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sixth.value_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sixth.best_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sixth.unique_best' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sixth.maximum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sixth.attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sixth.maximizer_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sixth.unique_maximizer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sixth.minimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sixth.attained_minimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sixth.small_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+$ lake env lean -DwarningAsError=true StatementCheck.lean
+'StatementCheck.connected_problem' depends on axioms: [propext, Classical.choice, Quot.sound]
+$ lake env lean -DwarningAsError=true --run Replay.lean
+Project modules: 12. Distinct declarations: 148.
+Replaying declarations in a fresh dependency environment...
+  OK  Sixth.SO6_eq
+  OK  Sixth.value_formula
+  OK  Sixth.best_iff
+  OK  Sixth.unique_best
+  OK  Sixth.maximum
+  OK  Sixth.attained
+  OK  Sixth.maximizer_iff
+  OK  Sixth.unique_maximizer
+  OK  Sixth.minimum
+  OK  Sixth.attained_minimum
+  OK  Sixth.small_order
+Kernel replay passed.
+All checks passed.
