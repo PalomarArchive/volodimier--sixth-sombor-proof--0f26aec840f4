@@ -1,6 +1,6 @@
 module
 
-import Sixth
+import Solution
 
 /-! Inspect the definition, statements and their logical dependencies. -/
 #print Sixth.F
@@ -31,3 +31,20 @@ import Sixth
 #print axioms Sixth.minimum
 #print axioms Sixth.attained_minimum
 #print axioms Sixth.small_order
+
+/- The independently specified Palomar targets. -/
+#check SixthSombor.unique_hub_count
+#check SixthSombor.maximum
+#check SixthSombor.attained
+#check SixthSombor.unique_maximizer
+#check SixthSombor.minimum
+#check SixthSombor.attained_minimum
+#check SixthSombor.small_order
+
+#print axioms SixthSombor.unique_hub_count
+#print axioms SixthSombor.maximum
+#print axioms SixthSombor.attained
+#print axioms SixthSombor.unique_maximizer
+#print axioms SixthSombor.minimum
+#print axioms SixthSombor.attained_minimum
+#print axioms SixthSombor.small_order

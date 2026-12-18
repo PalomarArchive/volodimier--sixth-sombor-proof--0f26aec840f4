@@ -1,0 +1,15 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "SixthSombor.unique_hub_count",
+    "SixthSombor.maximum",
+    "SixthSombor.attained",
+    "SixthSombor.unique_maximizer",
+    "SixthSombor.minimum",
+    "SixthSombor.attained_minimum",
+    "SixthSombor.small_order"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

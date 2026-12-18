@@ -1,7 +1,6 @@
 name = "SixthSombor"
 version = "0.1.0"
-defaultTargets = ["Sixth"]
-leanOptions = { warningAsError = true }
+defaultTargets = ["Sixth", "Solution"]
 
 [[require]]
 name = "mathlib"
@@ -10,3 +9,12 @@ rev = "v4.37.0"
 
 [[lean_lib]]
 name = "Sixth"
+leanOptions = { warningAsError = true }
+
+# Independent specification for Comparator. Its expected placeholders emit warnings.
+[[lean_lib]]
+name = "Challenge"
+
+[[lean_lib]]
+name = "Solution"
+leanOptions = { warningAsError = true }

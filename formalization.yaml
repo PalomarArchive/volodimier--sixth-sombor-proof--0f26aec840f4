@@ -1,0 +1,174 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+
+project:
+  name: The maximum sixth Sombor index at fixed order
+  description: >-
+    We determine the maximum sixth Sombor index of a simple graph on n ≥ 3
+    vertices, answering the sixth-index part of Problem 3 of Tang, Li and
+    Deng. For each integer k from 1 to n−1, join k hubs to each other and
+    to every remaining vertex, with no edges among the remaining vertices.
+    Exactly one k maximizes the index in this family. Its graph is connected
+    and is the unique maximizer up to isomorphism even among all simple graphs
+    of order n. We also verify the known connected minimum of zero, attained
+    exactly by regular graphs.
+  authors: [volodimier]
+  responsible_maintainers: [volodimier]
+  license: MIT
+
+classification:
+  arxiv: [math.CO]
+  msc2020: [05C35, 05C09, 05C92]
+
+sources:
+  - title: Trees with Extremal Values of the Sombor–Index–Like Graph Invariants
+    authors: [Zikai Tang, Qiyue Li, Hanyuan Deng]
+    id: https://doi.org/10.46793/match.90-1.203T
+    type: paper
+    location: "MATCH 90 (2023), 203–222, equation (1) on p. 204 and Problem (3) on p. 218"
+    relationship: formalizes
+    note: >-
+      The authors give the formula and ask for the extremal values of the
+      fifth and sixth indices on connected graphs of given order. We
+      formalize the sixth-index question. The sharp upper bound and both
+      uniqueness arguments were developed in this project.
+  - title: Sombor indices – back to geometry
+    authors: [Ivan Gutman]
+    id: https://doi.org/10.30538/psrp-odam2022.0072
+    type: paper
+    location: "Open Journal of Discrete Applied Mathematics 5 (2022), no. 2, 1–5"
+    relationship: background
+    note: >-
+      Gutman introduced the sixth Sombor index and observed its connection
+      to regularity. Our characterization of the minimum assumes connectivity.
+  - title: Solutions to Some Open Problems About Four Sombor–Index–Like Graph Invariants
+    authors: [Akbar Ali, Igor Ž. Milovanović, Abeer M. Albalahi, Abdulaziz M. Alanazi, Amjad E. Hamza]
+    id: https://doi.org/10.46793/match.90-2.505A
+    type: paper
+    location: "MATCH 90 (2023), 505–512, Lemma 2, p. 509"
+    relationship: independently-proves
+    note: >-
+      We independently prove the connected minimum and its equality cases
+      from the definition. The upper bound in this lemma also depends on
+      the edge count, which can vary in the fixed-order problem.
+  - title: Maximum values of the Sombor–index–like graph invariants of trees and connected graphs
+    authors: [Milan Bašić]
+    id: https://doi.org/10.2298/FIL2426043B
+    type: paper
+    location: "Filomat 38 (2024), 9043–9053, concluding remarks on p. 9052"
+    relationship: background
+    note: >-
+      The paper addresses molecular trees and a restricted fifth-index
+      problem. It leaves the general sixth-index maximum for future work.
+  - title: Extremal values of the Sombor-index-like invariant SO₆ for trees with given order and maximum degree
+    authors: [Milan Bašić]
+    id: https://doi.org/10.21136/CMJ.2026.0199-26
+    type: paper
+    location: "Czechoslovak Mathematical Journal 76 (2026), 1427–1449"
+    relationship: background
+    note: This work concerns trees under an additional maximum-degree constraint.
+
+related_formalizations: []
+
+status:
+  scope: >-
+    For every n ≥ 3 we prove a finite maximum formula, existence and
+    uniqueness of the optimizing integer, a connected example, the precise
+    equality condition and uniqueness of the graph up to isomorphism.
+    We prove the connected minimum and give a connected witness on every
+    nonempty finite vertex set. Every graph with at most two vertices has
+    index zero. The counts below exclude the seven intentional Comparator
+    theorem placeholders in Challenge.lean. Solution.lean and its proof
+    dependencies assume no result from the cited papers.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+
+automation:
+  methods:
+    - method: agent
+      models: [ChatGPT]
+      framework: OpenAI ChatGPT
+      tool_setup: >-
+        AI agents searched the literature, developed and scrutinized the
+        mathematical argument, tested small graphs by exhaustive enumeration
+        and checked algebraic identities with SymPy.
+      prompting_notes: >-
+        The maintainer requested a related open problem, a search for
+        earlier solutions and critical examination of the proposed proof.
+    - method: agent
+      models: [OpenAI Codex]
+      framework: OpenAI Codex
+      tool_setup: >-
+        AI agents formalized the proof with Lean, Lake and Mathlib, checked
+        the published formula, prepared the paper and wrote the Comparator
+        specification and proofs. Compiler feedback and Python scripts
+        supported the checks.
+  notes: >-
+    The human maintainer volodimier initiated and directed the project.
+    AI systems generated the mathematical arguments, Lean code and
+    exposition. The tool names identify the systems used. Exact model
+    revisions for all stages were not recorded.
+
+fidelity:
+  divergences: >-
+    The scope is the sixth index only. The fifth-index part of Problem 3
+    remains outside this formalization. The upper bound includes disconnected
+    competitors and the maximizing witness is connected. The answer includes
+    uniqueness of the integer and the graph. The public index sums over
+    unordered edges with the factor π. The proof uses a normalized sum over
+    directed incidences and proves its correspondence in Sixth.SO6_eq.
+
+review:
+  status: agent-reviewed
+  reviewers: [ChatGPT, OpenAI Codex]
+  notes: >-
+    AI agents checked the formula, quantifiers, attainment and equality
+    cases. StatementCheck.lean restates the connected problem directly in
+    terms of the published edge weight and the proposed maximum formula.
+    The accompanying paper is in paper/main.pdf. No independent human peer
+    review or claim of publication priority is implied.
+
+alignment:
+  namespace: SixthSombor
+  statements:
+    - source: "Tang, Li and Deng, Problem (3), p. 218, sixth-index maximum"
+      lean: SixthSombor.unique_hub_count
+      module: Solution
+      status: proved
+      note: For n ≥ 3 exactly one integer k with 1 ≤ k < n maximizes the complete split graph formula.
+    - source: "Tang, Li and Deng, Problem (3), p. 218, sixth-index maximum"
+      lean: SixthSombor.maximum
+      module: Solution
+      status: proved
+      note: >-
+        For n ≥ 3 every simple graph has index at most the optimal split
+        graph value. Equality holds precisely for graphs built by
+        joining a clique of k optimal hubs to an independent set of n−k vertices.
+    - source: "Tang, Li and Deng, Problem (3), p. 218, attainment of the maximum"
+      lean: SixthSombor.attained
+      module: Solution
+      status: proved
+      note: On every vertex set of size n ≥ 3 a connected complete split graph realizes the optimal value.
+    - source: "Tang, Li and Deng, Problem (3), p. 218, equality cases for the maximum"
+      lean: SixthSombor.unique_maximizer
+      module: Solution
+      status: proved
+      note: >-
+        Two graphs of the same order n ≥ 3 that each score at least as
+        highly as every connected competitor are isomorphic.
+    - source: "Ali et al., Lemma 2, p. 509, sixth-index lower bound"
+      lean: SixthSombor.minimum
+      module: Solution
+      status: proved
+      note: On connected graphs the index is nonnegative and vanishes exactly for regular graphs.
+    - source: "Tang, Li and Deng, Problem (3), p. 218, attainment of the minimum"
+      lean: SixthSombor.attained_minimum
+      module: Solution
+      status: proved
+      note: A connected example with index zero exists on every nonempty finite vertex set.
+    - source: "Tang, Li and Deng, equation (1), p. 204, boundary cases"
+      lean: SixthSombor.small_order
+      module: Solution
+      status: proved
+      note: All simple graphs with at most two vertices have index zero.

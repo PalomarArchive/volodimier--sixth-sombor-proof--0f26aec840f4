@@ -10,22 +10,26 @@ containing just the external dependencies. This uses the same Lean kernel.
 
 open Lean
 
-private def proofModule (n : Name) : Bool := (`Sixth).isPrefixOf n
+private def proofModule (n : Name) : Bool := (`Sixth).isPrefixOf n || n == `Solution
 
 private def results : List Name :=
   [`Sixth.SO6_eq, `Sixth.value_formula, `Sixth.best_iff, `Sixth.unique_best,
    `Sixth.maximum, `Sixth.attained, `Sixth.maximizer_iff, `Sixth.unique_maximizer,
-   `Sixth.minimum, `Sixth.attained_minimum, `Sixth.small_order]
+   `Sixth.minimum, `Sixth.attained_minimum, `Sixth.small_order,
+   `SixthSombor.unique_hub_count, `SixthSombor.maximum, `SixthSombor.attained,
+   `SixthSombor.unique_maximizer, `SixthSombor.minimum,
+   `SixthSombor.attained_minimum, `SixthSombor.small_order]
 
 public def main : IO Unit := do
   initSearchPath (← findSysroot)
-  let root := `Sixth
+  let root := `Solution
   -- The private part subsumes the public interface and retains the actual proof terms.
   let full ← importModules #[{ module := root }] {} (level := .private)
   let mut decls : Std.HashMap Name ConstantInfo := {}
   let mut deps : NameSet := {}
   let mut count := 0
   for mod in full.header.modules, data in full.header.moduleData do
+    if mod.module == `Challenge then throw <| IO.userError "Solution depends on Challenge"
     if !proofModule mod.module then continue
     unless mod.hasData && mod.importAll && data.isModule do
       throw <| IO.userError s!"Missing full module data for {mod.module}"

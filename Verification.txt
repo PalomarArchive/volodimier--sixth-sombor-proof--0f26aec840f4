@@ -1,19 +1,31 @@
+Checked 17 Lean files and 7 Comparator targets.
 $ lean --version
 Lean (version 4.37.0, x86_64-unknown-linux-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
 $ lake build
-✔ [4258/4342] Built Sixth.Basic (1.2s)
-✔ [4322/4394] Built Sixth.Definition (1.3s)
-✔ [4378/4490] Built Sixth.Edge (1.5s)
-✔ [4575/4603] Built Sixth.Models (1.1s)
-✔ [4586/4603] Built Sixth.NoTie (2.1s)
-✔ [4589/4603] Built Sixth.Cut (1.1s)
-✔ [4591/4603] Built Sixth.Flow (1.4s)
-✔ [4593/4603] Built Sixth.Slopes (1.9s)
-✔ [4595/4603] Built Sixth.Optimizer (1.3s)
-✔ [4597/4603] Built Sixth.Envelope (2.0s)
-✔ [4599/4603] Built Sixth.Extremal (1.4s)
-✔ [4601/4603] Built Sixth (1.1s)
-Build completed successfully (4603 jobs).
+✔ [4580/4607] Built Sixth.Basic (979ms)
+✔ [4582/4607] Built Sixth.Cut (1.7s)
+✔ [4584/4607] Built Sixth.Models (1.9s)
+✔ [4585/4607] Built Sixth.NoTie (2.9s)
+✔ [4588/4607] Built Sixth.Edge (1.8s)
+✔ [4590/4607] Built Sixth.Definition (1.7s)
+✔ [4592/4607] Built Sixth.Flow (1.4s)
+✔ [4594/4607] Built Sixth.Slopes (2.0s)
+✔ [4596/4607] Built Sixth.Optimizer (1.7s)
+✔ [4598/4607] Built Sixth.Envelope (2.4s)
+✔ [4600/4607] Built Sixth.Extremal (1.4s)
+✔ [4602/4607] Built Sixth (1.5s)
+✔ [4605/4607] Built Solution (1.5s)
+Build completed successfully (4607 jobs).
+$ lake build Challenge
+⚠ [4175/4177] Built Challenge (1.3s)
+warning: Challenge.lean:59:8: declaration uses `sorry`
+warning: Challenge.lean:65:8: declaration uses `sorry`
+warning: Challenge.lean:72:8: declaration uses `sorry`
+warning: Challenge.lean:81:8: declaration uses `sorry`
+warning: Challenge.lean:90:8: declaration uses `sorry`
+warning: Challenge.lean:95:8: declaration uses `sorry`
+warning: Challenge.lean:100:8: declaration uses `sorry`
+Build completed successfully (4177 jobs).
 $ lake env lean -DwarningAsError=true Audit.lean
 def Sixth.F : ℝ → ℝ → ℝ :=
 fun a b => ((a ^ 2 - b ^ 2) / (√2 + 2 * √(a ^ 2 + b ^ 2))) ^ 2
@@ -63,10 +75,37 @@ Sixth.small_order {V : Type} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj
 'Sixth.minimum' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Sixth.attained_minimum' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Sixth.small_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+SixthSombor.unique_hub_count (n : ℕ) (hn : 3 ≤ n) : ∃! k, SixthSombor.optimal n k
+SixthSombor.maximum {V : Type} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] (hn : 3 ≤ Fintype.card V) {k : ℕ}
+  (hk : SixthSombor.optimal (Fintype.card V) k) :
+  SixthSombor.index G ≤ SixthSombor.value (Fintype.card V) k ∧
+    (SixthSombor.index G = SixthSombor.value (Fintype.card V) k ↔ ∃ H, H.card = k ∧ SixthSombor.splitWith G H)
+SixthSombor.attained (V : Type) [Fintype V] (_hn : 3 ≤ Fintype.card V) {k : ℕ}
+  (hk : SixthSombor.optimal (Fintype.card V) k) :
+  ∃ K x,
+    K.Connected ∧
+      SixthSombor.index K = SixthSombor.value (Fintype.card V) k ∧ ∃ H, H.card = k ∧ SixthSombor.splitWith K H
+SixthSombor.unique_maximizer {V : Type} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] {W : Type} [Fintype W]
+  (K : SimpleGraph W) [DecidableRel K.Adj] (hn : 3 ≤ Fintype.card V) (he : Fintype.card V = Fintype.card W)
+  (hg : ∀ (L : SimpleGraph V) [inst : DecidableRel L.Adj], L.Connected → SixthSombor.index L ≤ SixthSombor.index G)
+  (hk : ∀ (L : SimpleGraph W) [inst : DecidableRel L.Adj], L.Connected → SixthSombor.index L ≤ SixthSombor.index K) :
+  Nonempty (G ≃g K)
+SixthSombor.minimum {V : Type} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] (hc : G.Connected) :
+  0 ≤ SixthSombor.index G ∧ (SixthSombor.index G = 0 ↔ ∀ (u v : V), G.degree u = G.degree v)
+SixthSombor.attained_minimum (V : Type) [Fintype V] [Nonempty V] : ∃ K x, K.Connected ∧ SixthSombor.index K = 0
+SixthSombor.small_order {V : Type} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] (hn : Fintype.card V ≤ 2) :
+  SixthSombor.index G = 0
+'SixthSombor.unique_hub_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixthSombor.maximum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixthSombor.attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixthSombor.unique_maximizer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixthSombor.minimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixthSombor.attained_minimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SixthSombor.small_order' depends on axioms: [propext, Classical.choice, Quot.sound]
 $ lake env lean -DwarningAsError=true StatementCheck.lean
 'StatementCheck.connected_problem' depends on axioms: [propext, Classical.choice, Quot.sound]
 $ lake env lean -DwarningAsError=true --run Replay.lean
-Project modules: 12. Distinct declarations: 148.
+Project modules: 13. Distinct declarations: 168.
 Replaying declarations in a fresh dependency environment...
   OK  Sixth.SO6_eq
   OK  Sixth.value_formula
@@ -79,5 +118,12 @@ Replaying declarations in a fresh dependency environment...
   OK  Sixth.minimum
   OK  Sixth.attained_minimum
   OK  Sixth.small_order
+  OK  SixthSombor.unique_hub_count
+  OK  SixthSombor.maximum
+  OK  SixthSombor.attained
+  OK  SixthSombor.unique_maximizer
+  OK  SixthSombor.minimum
+  OK  SixthSombor.attained_minimum
+  OK  SixthSombor.small_order
 Kernel replay passed.
-All checks passed.
+Local Lean checks passed. Run Comparator separately.

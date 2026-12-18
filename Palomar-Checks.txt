@@ -1,0 +1,129 @@
+Sixth Sombor index | Local Palomar preflight | 18 December 2026
+
+Lean (version 4.37.0, x86_64-unknown-linux-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verifier source https://github.com/PalomarRegistry/PalomarSubmission/tree/371b10270cd842146ac1d535cfa756092da526ff
+Mathlib v4.37.0 at b19a33db3379b26e9dd8e640ee93c4f0548fca0a
+
+Scope and environment
+---------------------
+This local check used the registry's configuration parser, export targets,
+source checks and verdict parsers. Hosted verification, rendering, editorial
+review and registration are separate. The registry's worker profile and
+resource controls were unavailable.
+
+Stock Comparator could not start its sandbox even for a trivial valid proof.
+The host returned this error.
+
+  bwrap: loopback: Failed to create NETLINK_ROUTE socket: Operation not permitted
+
+The local driver ran proof compilation, export, Comparator and the five
+additional checkers in outer bubblewrap sandboxes with seccomp denying
+socket creation. It disabled Comparator's inner sandbox. The warning from
+Comparator is reproduced below. This configuration differs from the
+registry's own checks. For a standard check on supported Linux systems,
+run the following in a fresh checkout with bubblewrap available.
+
+  lake comparator --config comparator.json --paranoid
+
+Metadata and sources
+--------------------
+Local preflight with PalomarSubmission 371b10270cd842146ac1d535cfa756092da526ff
+Metadata v0.4 schema, required fields and taxonomies PASS
+Source-based substantive development with 5 sources and 0 related formalizations listed
+Licensee 10.0.0 via Palomar detector PASS MIT
+Lean/Mathlib toolchains, Lake manifest, all 9 pinned revisions and Mathlib dependency closure PASS
+Source checks PASS for 17 Lean files. No submodules, LFS filters or misplaced build artifacts.
+Challenge source PASS, 103 lines, 4454 bytes, 7 deliberate theorem placeholders, direct Mathlib imports only
+Comparator configuration, source names, allowed axioms, 7 theorem names, metadata alignment and dependency shadowing checks PASS
+Local metadata and source preflight passed. No remote submission or editorial review.
+
+The direct Challenge audit reported high trust, with no untrusted imports.
+The three explicit imports are Mathlib modules. Recursive traversal found
+3,824 source files, including 1,749 from the Lean distribution. All 2,075
+remaining source files matched the pinned Git blobs.
+
+Controls
+--------
+Comparator accepted a valid proof and rejected each of a mismatched
+statement, a forbidden axiom and an ill-typed export. All five additional
+checkers accepted a valid proof and returned nonzero on the ill-typed
+export. NanoDa panicked (exit 101) and lean4lean aborted (exit 134) on
+this deliberately invalid control. Both exited 0 on the actual solution.
+
+Build and export
+----------------
+Challenge compiled under a randomized protected module name against the
+toolchain and dependency paths alone. Seven expected placeholder warnings
+correspond to the seven configured theorem statements. The proof build
+compiled the 13 modules in the Solution dependency graph from source in
+a separate directory, with warnings treated as errors and no Challenge
+import. The export audit found all seven target names in both exports.
+Only the Challenge export includes sorryAx.
+
+The Solution export contains 29,217 declaration records including imported
+dependencies. Of these, 21,667 are theorems, 6,814 definitions, 727 inductive
+records, four quotient records, two opaque records and three axioms.
+The axiom set is exactly propext, Classical.choice and Quot.sound.
+
+Compared statements
+  SixthSombor.unique_hub_count
+  SixthSombor.maximum
+  SixthSombor.attained
+  SixthSombor.unique_maximizer
+  SixthSombor.minimum
+  SixthSombor.attained_minimum
+  SixthSombor.small_order
+
+Comparator and auxiliary kernels
+--------------------------------
+The local driver used the protected configuration shown by these options.
+
+  lake comparator --inadvisably-no-sandbox --config protected.json
+    --challenge-from-export Challenge.ndjson --solution-from-export Solution.ndjson
+  Lean default kernel accepts the solution
+  Your solution is okay!
+  WARNING: Sandbox disabled, this run is not trustworthy.
+  Exit 0
+
+Each separate checker read the same Solution export.
+
+  con-ron --jobs=2 --verified               accepted 29,217 declarations, exit 0
+  nanoda_bin, 4 threads                    accepted, exit 0
+  con-leche --jobs=2 --verified             accepted 29,217 declarations, exit 0
+  leanchecker-paranoid --silent --from-export   accepted, exit 0
+  lean4lean --import                       checked 29,214 declarations, exit 0
+
+Palomar uses con-ron as a required second kernel and NanoDa as an advisory
+check. The local run also exercised con-leche, leanchecker-paranoid and
+lean4lean. Palomar normally uses con-leche only if con-ron declines.
+
+SHA-256 of exports in this run
+------------------------------
+50f5618c22b0eb34763f3fc98ca0911892952b6130c6269924227d82072d5b47  Challenge.ndjson
+e9973fe3295001ab77210ed88089007798100ddcab3b2e3abfb9e39d098e4d94  Solution.ndjson
+
+SHA-256 of checked inputs
+-------------------------
+5627f03d178d49fcc358998e29da3b1142eafccbdd9b0c9e87f28b1ac5e89f17  Audit.lean
+e20a96578a1135744657670e92cf807495f67d798fd22a456a90dc1d09085d2b  Challenge.lean
+e5769341281ec06eca85b3da94887dda790275cb0da3429850ba9f95790ed31b  LICENSE
+f7db35b01d663fe0039d10e868cb0b38eccc094aeefe364430b11f9435d6413f  Replay.lean
+ef243ee8e7266ae54cf1a42e33aee7495d33f7487dc14af32cbb1f6878088821  Sixth.lean
+22a5bfdc23d9d293578011c9d41ee7c5e10eca62c9e0372d2c5dad6ebac81faa  Sixth/Basic.lean
+0aa2a3710bbc76f6c786e30a69b9ba4ec8e65b8d298d6f86be19dd960b1e46ed  Sixth/Cut.lean
+259cf258326dace63ace4d43370914711d1ed693acda49bd94d91c33668d5f12  Sixth/Definition.lean
+bdac1948ef74c75ac6e7799deaa9aa53a6f86b009ad4728c816ad4f65bc148ce  Sixth/Edge.lean
+052ad63675ce9dfa39f16bd1384807376953992b7ae45a947527224dd79f146c  Sixth/Envelope.lean
+85636abf72e301fd565939dc1d4600bf392c7268a890c23af9c9e2d2c0c881c3  Sixth/Extremal.lean
+05b327cafb2dcb2329155a2d0a3eaa2dd84680e6c89b0fd7bd895c3485d77381  Sixth/Flow.lean
+97f021b664247a94e8aaf0c6bf8910cbe1471f5406f5b3c9d750324ebaba77c1  Sixth/Models.lean
+54888eb847a1d96e9c358cedc2a98903cdc0b13d8c84474944b3a53bbce59297  Sixth/NoTie.lean
+bbc8b03e52922c8e778f84c8bd9c29f05632f4ace16572e520a9a383fb7216d9  Sixth/Optimizer.lean
+f4bd5f0e17b27ce53f2de565c4235704a478e48f5d9c9eb1f9cf94f7c77caf80  Sixth/Slopes.lean
+9c1b3b8d0c158b0086a836acfc7690e9255fb0f65a75544e68493fbb9716e9c7  Solution.lean
+f2815ddc3b8f69982cd25d2182783f8a0c9287395c63e4b5c7be476a6f14d499  StatementCheck.lean
+cf8f1d6152b359b3eb0815c71319ccaab4396e2380a39f623b65f2d73d0a3460  comparator.json
+30fd3ab11f6c42e857aa110dfbe9f98560c954ba9241dfa21d95c7b6bd3a507b  formalization.yaml
+851c8978a46b86d915853d8152b701e89d03a4c147416c1f4672ee2516182c8f  lake-manifest.json
+2d8bd55af965a2127204f6bdf7ef6a2d4f38c961dfcde64b4a9fed593ab730ba  lakefile.toml
+32041a819f6cae66777e74d0192fe085aca70cf6933c88130ce8a5a15166341e  lean-toolchain
